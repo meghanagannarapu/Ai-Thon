@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodeLearn: Interactive Programming Education Platform</title>
+
+  <!-- Include CodeMirror CSS for editor -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.3/codemirror.min.css" />
+  <!-- Optional theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.3/theme/dracula.min.css" />
+
+  <style>
+    /* Reset & base styles */
+    body, html {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fafafa;
+      color: #222;
+      line-height: 1.65;
+    }
+
+    header {
+      background-color: #2c3e50;
+      color: #ecf0f1;
+      padding: 1.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+    }
+
+    nav a {
+      color: #bdc3c7;
+      margin-left: 1.2rem;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 1.05rem;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #1abc9c;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 2.8rem auto 6rem auto;
+      padding: 0 1.5rem;
+    }
+
+    section {
+      margin-bottom: 4.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #1abc9c, #3498db);
+      color: white;
+      padding: 4rem 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 25px rgba(26, 188, 156, 0.35);
+      margin-bottom: 4rem;
+    }
+
+    .hero h2 {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      text-shadow: 1.5px 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      max-width: 670px;
+      margin: 0 auto;
+      font-weight: 500;
+      line-height: 1.6;
+      text-shadow: 1px 1px 6px rgba(0,0,0,0.12);
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 14px;
+      padding: 1.8rem 2rem;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+      border-top: 4px solid #1abc9c;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 30px rgba(26,188,156,0.35);
+    }
+
+    .feature-card h3 {
+      margin-top: 0;
+      color: #16a085;
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .feature-card p {
+      color: #444;
+      font-weight: 500;
+    }
+
+    /* Highlight important points */
+    .highlight {
+      background-color: #f1c40f;
+      color: #2c3e50;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Code Editor Section */
+    #editor-section {
+      background: #2d2d2d;
+      padding: 2.5rem 2.2rem;
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+    }
+
+    #editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      color: #ecf0f1;
+    }
+
+    #editor-header h2 {
+      font-weight: 700;
+      margin: 0;
+      font-size: 1.7rem;
+    }
+
+    button#run-btn {
+      background-color: #1abc9c;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 10px 22px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(26,188,156,0.5);
+      transition: background-color 0.3s ease;
+    }
+
+    button#run-btn:hover {
+      background-color: #16a085;
+    }
+
+    /* CodeMirror Editor Customizations */
+    .CodeMirror {
+      height: 340px;
+      border-radius: 10px;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: #f8f8f2;
+      background: #272822;
+      box-shadow: inset 0 0 10px #1abc9c;
+    }
+
+    /* Output Console */
+    #output-console {
+      background: #1a1a1a;
+      color: #f8f8f2;
+      margin-top: 1.5rem;
+      padding: 1rem 1.5rem;
+      height: 140px;
+      border-radius: 10px;
+      font-family: 'Fira Code', monospace;
+      font-size: 1rem;
+      overflow-y: auto;
+      box-shadow: inset 0 0 18px #16a085;
+      white-space: pre-wrap;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: #777;
+      margin-top: 3rem;
+      font-size: 0.95rem;
+      user-select: none;
+      padding-bottom: 2rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .hero h2 {
+        font-size: 2rem;
+      }
+      #editor-section {
+        padding: 1.5rem 1rem;
+      }
+    }
+  </style>
+
+</head>
+<body>
+
+<header>
+  <h1>CodeLearn</h1>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#editor-section">Code Editor</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero Section -->
+  <section class="hero" role="banner" aria-label="Introduction">
+    <h2>Empowering <span class="highlight">Interactive</span> Programming Education</h2>
+    <p>
+      Learn to code with <span class="highlight">instant code analysis</span>, <span class="highlight">error detection</span>, <span class="highlight">debugging suggestions</span>, and <span class="highlight">hands-on</span> exercises — all in your browser.
+    </p>
+  </section>
+
+  <!-- Features Section -->
+   <hr>
+  <section id="features" aria-label="Platform Features">
+    <h2>Platform Features</h2>
+    <div class="features">
+      <article class="feature-card" tabindex="0">
+        <h3>Live HTML & CSS Editor</h3>
+        <p>Write and preview HTML and CSS code with real-time syntax highlighting and instant output below.</p>
+      </article>
+      <article class="feature-card" tabindex="0">
+        <h3>Real-Time Code Analysis</h3>
+        <p>Our platform checks for syntax errors and provides actionable debugging suggestions.</p>
+      </article>
+      <article class="feature-card" tabindex="0">
+        <h3>Interactive Tutorials</h3>
+        <p>Step-by-step coding lessons that adapt to your progress and learning speed.</p>
+      </article>
+      <article class="feature-card" tabindex="0">
+        <h3>Exercise & Project Generator</h3>
+        <p>Automatically generated coding challenges that escalate in difficulty to sharpen your skills.</p>
+      </article>
+      <article class="feature-card" tabindex="0">
+        <h3>Community & Mentorship</h3>
+        <p>Get support from peers and expert mentors to overcome coding hurdles faster.</p>
+      </article>
+      <article class="feature-card" tabindex="0">
+        <h3>Progress Tracking</h3>
+        <p>Visual dashboards to track your learning journey and celebrate milestones.</p>
+      </article>
+    </div>
+  </section>
+   <hr>
+  <!-- Code Editor Section -->
+  <section id="editor-section" aria-label="Interactive HTML and CSS Code Editor">
+    <div id="editor-header">
+      <h2>Try the interactive <code>HTML & CSS</code> code editor</h2>
+      <button id="run-btn" aria-label="Run code button">Run Code</button>
+    </div>
+    <textarea id="code-input" name="code-input" aria-describedby="output-console" autofocus></textarea>
+    <div id="output-console" role="region" aria-live="polite" aria-label="Output console"></div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2025 CodeLearn | A Platform for Hands-on Programming Education
+</footer>
+
+<!-- CodeMirror JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.3/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.3/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.3/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.3/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.3/addon/edit/matchbrackets.min.js"></script>
+
+<script>
+  // Initialize CodeMirror editor for HTML & CSS
+  const editor = CodeMirror.fromTextArea(document.getElementById('code-input'), {
+    mode: 'htmlmixed',
+    theme: 'dracula',
+    lineNumbers: true,
+    matchBrackets: true,
+    autoCloseTags: true,
+    styleActiveLine: true,
+    tabSize: 2,
+    indentUnit: 2,
+    gutters: ["CodeMirror-lint-markers"],
+  });
+
+  // Default starter code (lengthy to show detail)
+  editor.setValue(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sample Webpage</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #eef2f5; color: #333; margin: 0; padding: 20px; }
+    header { background-color: #1abc9c; color: white; padding: 1.2em; border-radius: 8px; }
+    header h1 { margin: 0; font-weight: 700; }
+    nav a { color: white; margin-right: 12px; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+    section { margin-top: 24px; }
+    h2 { color: #16a085; }
+    p { margin-top: 8px; line-height: 1.5; }
+    footer { margin-top: 40px; text-align: center; font-size: 0.9em; color: #888; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Welcome to Sample Site</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+  <section id="home">
+    <h2>Home Section</h2>
+    <p>This is a sample homepage section with some <strong>highlighted content</strong> and <em>emphasis</em> on important details.</p>
+  </section>
+  <section id="about">
+    <h2>About Our Platform</h2>
+    <p>Learn to build interactive websites with code that runs instantly! Our platform teaches through customized exercises and debugging tips.</p>
+    <ul>
+      <li>Interactive lessons</li>
+      <li>Real-time error detection</li>
+      <li>Live code editing</li>
+      <li>Progress tracking</li>
+    </ul>
+  </section>
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>For mentorship or support, email <a href="mailto:support@codelearn.com">support@codelearn.com</a></p>
+  </section>
+  <footer>
+    <p>&copy; 2025 Sample Site — All rights reserved.</p>
+  </footer>
+</body>
+</html>
+`);
+
+  // Run button click event handler
+  document.getElementById('run-btn').addEventListener('click', () => {
+    const userCode = editor.getValue();
+    const outputConsole = document.getElementById('output-console');
+
+    try {
+      // Create iframe to render user's code safely
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      iframe.style.width = '100%';
+      iframe.style.height = '300px';
+      iframe.style.border = '1px solid #ccc';
+      iframe.style.borderRadius = '8px';
+
+      // Clear previous output and append iframe
+      outputConsole.innerHTML = '';
+      outputConsole.appendChild(iframe);
+
+      // Write user code into iframe
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(userCode);
+      iframe.contentDocument.close();
+
+    } catch (error) {
+      outputConsole.textContent = `Error rendering code: ${error.message}`;
+      outputConsole.style.color = 'red';
+    }
+  });
+</script>
+
+</body>
+</html>
